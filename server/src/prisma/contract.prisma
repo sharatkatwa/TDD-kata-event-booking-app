@@ -1,21 +1,76 @@
 // use prisma-8
-
-model User {
-  id        Int                @id @default(autoincrement())
-  email     String             @unique
-  username  String?
-  name      String?
-  posts     Post[]
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+enum UserRole {
+  USER
+  ADMIN
 }
 
-model Post {
-  id        Int                @id @default(autoincrement())
-  title     String
-  content   String?
-  author    User               @relation(fields: [authorId], references: [id])
-  authorId  Int
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+model User {
+  id           Uuid               @id @onCreate(uuid())
+  name         String
+  email        String             @unique
+  passwordHash String
+  role         UserRole           @default(USER)
+
+  createdAt    DateTime           @default(now())
+  updatedAt    temporal.UpdatedAt
+
+  bookings     Booking[]
+
+  @@map("users")
+}
+
+model Event {
+  id             Uuid                             @id @onCreate(uuid())
+  eventCode      String                           @unique
+  name           String
+  venue          String
+  category       String
+  startsAt       DateTime
+  ticketPrice    Decimal(precision: 10, scale: 2)
+  availableSeats Int
+
+  createdAt      DateTime                         @default(now())
+  updatedAt      temporal.UpdatedAt
+  deletedAt      DateTime?
+
+  bookings       Booking[]
+
+  @@index([startsAt])
+  @@index([category, startsAt])
+
+  @@check(expression: sql`"availableSeats" >= 0`, name: "events_seats_nonnegative")
+
+  @@check(expression: sql`"ticketPrice" >= 0`, name: "events_price_nonnegative")
+
+  @@map("events")
+}
+
+model Booking {
+  id                   Uuid                             @id @onCreate(uuid())
+  userId               Uuid
+  eventId              Uuid
+  tickets              Int
+  ticketPriceAtBooking Decimal(precision: 10, scale: 2)
+  totalPrice           Decimal(precision: 10, scale: 2)
+  status               BookingStatus                    @default(CONFIRMED)
+
+  bookedAt             DateTime                         @default(now())
+  cancelledAt          DateTime?
+
+  user                 User                             @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  event                Event                            @relation(fields: [eventId], references: [id], onDelete: Restrict)
+
+  @@index([userId, bookedAt])
+
+  @@check(expression: sql`"tickets" >= 1`, name: "bookings_tickets_positive")
+
+  @@check(expression: sql`"totalPrice" = "ticketPriceAtBooking" * "tickets"`, name: "bookings_total_consistent")
+
+  @@map("bookings")
 }
