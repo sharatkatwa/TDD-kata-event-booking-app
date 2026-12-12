@@ -1,3 +1,4 @@
+import bcrypt from "bcrypt";
 import type { AuthRepository } from "./auth.repository.ts";
 
 export class AuthService {
@@ -10,10 +11,19 @@ export class AuthService {
       throw new Error("Email already registered");
     }
 
-    return await this.authRepository.createUser({
+    const passwordHash = await bcrypt.hash(input.password, 12);
+
+    const user = await this.authRepository.createUser({
       name: input.name,
       email: input.email,
-      passwordHash: input.password, // Temporary; hashing comes next
+      passwordHash,
     });
+
+    return {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    };
   }
 }
