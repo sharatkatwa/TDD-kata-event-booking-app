@@ -56,3 +56,29 @@ export const storedEvent = {
   updatedAt: new Date(),
   deletedAt: null,
 };
+
+export const pastStoredEvent = {
+  ...storedEvent,
+  id: "past-event-123",
+  eventCode: "EVT-PAST",
+  startsAt: pastEventDate,
+};
+
+export const storedBooking = {
+  id: "booking-123",
+  userId: user.id,
+  eventId: storedEvent.id,
+  tickets: 2,
+  ticketPriceAtBooking: "1500.00",
+  totalPrice: "3000.00",
+  status: "CONFIRMED" as const,
+  bookedAt: new Date(),
+  cancelledAt: null,
+  event: storedEvent,
+};
+
+export const cancelledBooking = {
+  ...storedBooking,
+  status: "CANCELLED" as const,
+  cancelledAt: new Date(),
+};

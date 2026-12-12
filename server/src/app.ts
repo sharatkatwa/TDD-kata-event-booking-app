@@ -1,5 +1,5 @@
 import express, { type Express, type Request, type Response } from "express";
-import cookieParser from "cookie-parser";
+import { applyAppMiddlewares } from "./middleware/app.middleware.js";
 import { errorHandler, notFoundHandler } from "./middleware/error.middleware.js";
 import { createApiRouter, type ApiRouterDependencies } from "./routes/index.js";
 
@@ -11,10 +11,7 @@ export type AppDependencies = ApiRouterDependencies;
 export function createApp(deps: AppDependencies = {}): Express {
   const app: Express = express();
 
-  // Built-in middlewares
-  app.use(express.json({ limit: "10kb" }));
-  app.use(express.urlencoded({ extended: true, limit: "10kb" }));
-  app.use(cookieParser());
+  applyAppMiddlewares(app);
 
   // Routes
   app.get("/", (_req: Request, res: Response) => {

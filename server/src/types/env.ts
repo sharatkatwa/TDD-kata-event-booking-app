@@ -4,4 +4,5 @@ export type AppEnv = {
   databaseUrl: string;
   jwtSecret: string;
   jwtExpiresIn: string;
+  corsOrigins: string[];
 };
