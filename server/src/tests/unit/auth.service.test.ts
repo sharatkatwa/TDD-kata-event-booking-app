@@ -21,5 +21,30 @@ describe("AuthService", () => {
       // Assert
       expect(mockRepository.createUser).toHaveBeenCalled();
     });
+
+    it("should reject registration if email already exists", async () => {
+      const mockRepository = {
+        findUserByEmail: vi.fn().mockResolvedValue({
+          id: "user-123",
+          name: "Existing User",
+          email: "sharat@example.com",
+          passwordHash: "hashed-password",
+          role: "USER",
+        }),
+        createUser: vi.fn(),
+      };
+
+      const authService = new AuthService(mockRepository);
+
+      await expect(
+        authService.register({
+          name: "Sharat",
+          email: "sharat@example.com",
+          password: "Password@123",
+        }),
+      ).rejects.toThrow("Email already registered");
+
+      expect(mockRepository.createUser).not.toHaveBeenCalled();
+    });
   });
 });
