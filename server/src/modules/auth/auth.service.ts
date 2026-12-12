@@ -57,6 +57,12 @@ export class AuthService {
   async login(input: LoginUserRequest) {
     const email =
       typeof input.email === "string" ? input.email.trim().toLowerCase() : "";
+    const password = typeof input.password === "string" ? input.password : "";
+
+    if (!email || !password.trim()) {
+      throw new ApiError(400, "Email and password are required");
+    }
+
     const user = await this.authRepository.findUserByEmail(email);
 
     if (!user) {
