@@ -4,6 +4,8 @@ import { signAccessToken } from "../../utils/jwt.js";
 import type { LoginUserRequest, RegisterUserRequest } from "../../types/user.js";
 import type { AuthRepository } from "./auth.repository.js";
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export class AuthService {
   constructor(private readonly authRepository: AuthRepository) {}
 
@@ -22,17 +24,30 @@ export class AuthService {
   }
 
   async register(input: RegisterUserRequest) {
-    const existingUser = await this.authRepository.findUserByEmail(input.email);
+    const name = typeof input.name === "string" ? input.name.trim() : "";
+    const email =
+      typeof input.email === "string" ? input.email.trim().toLowerCase() : "";
+    const password = typeof input.password === "string" ? input.password : "";
+
+    if (!name || !email || !password.trim()) {
+      throw new ApiError(400, "Name, email, and password are required");
+    }
+
+    if (!EMAIL_REGEX.test(email)) {
+      throw new ApiError(400, "Invalid email address");
+    }
+
+    const existingUser = await this.authRepository.findUserByEmail(email);
 
     if (existingUser) {
       throw new ApiError(409, "Email already registered");
     }
 
-    const passwordHash = await bcrypt.hash(input.password, 10);
+    const passwordHash = await bcrypt.hash(password, 10);
 
     const user = await this.authRepository.createUser({
-      name: input.name,
-      email: input.email,
+      name,
+      email,
       passwordHash,
     });
 
@@ -40,7 +55,9 @@ export class AuthService {
   }
 
   async login(input: LoginUserRequest) {
-    const user = await this.authRepository.findUserByEmail(input.email);
+    const email =
+      typeof input.email === "string" ? input.email.trim().toLowerCase() : "";
+    const user = await this.authRepository.findUserByEmail(email);
 
     if (!user) {
       throw new ApiError(401, "Invalid email or password");

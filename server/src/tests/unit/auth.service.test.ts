@@ -1,3 +1,4 @@
+import bcrypt from "bcrypt";
 import { describe, it, expect, vi } from "vitest";
 import { AuthService } from "../../modules/auth/auth.service.js";
 import { verifyAccessToken } from "../../utils/jwt.js";
@@ -54,6 +55,72 @@ describe("AuthService", () => {
 
       expect(savedUser.passwordHash).not.toBe(registrationInput.password);
       expect(savedUser.passwordHash).toBeTruthy();
+      await expect(
+        bcrypt.compare(registrationInput.password, savedUser.passwordHash),
+      ).resolves.toBe(true);
+    });
+
+    it("should reject registration with an invalid email", async () => {
+      const mockRepository = createMockRepository();
+      const authService = new AuthService(mockRepository);
+
+      await expect(
+        authService.register({
+          ...registrationInput,
+          email: "invalid-email",
+        }),
+      ).rejects.toThrow("Invalid email address");
+
+      expect(mockRepository.createUser).not.toHaveBeenCalled();
+    });
+
+    it("should reject registration when required fields are missing", async () => {
+      const mockRepository = createMockRepository();
+      const authService = new AuthService(mockRepository);
+
+      await expect(
+        authService.register({
+          name: "",
+          email: registrationInput.email,
+          password: registrationInput.password,
+        }),
+      ).rejects.toThrow("Name, email, and password are required");
+
+      await expect(
+        authService.register({
+          name: registrationInput.name,
+          email: "",
+          password: registrationInput.password,
+        }),
+      ).rejects.toThrow("Name, email, and password are required");
+
+      await expect(
+        authService.register({
+          name: registrationInput.name,
+          email: registrationInput.email,
+          password: "",
+        }),
+      ).rejects.toThrow("Name, email, and password are required");
+
+      expect(mockRepository.createUser).not.toHaveBeenCalled();
+    });
+
+    it("should not allow users to register themselves as ADMIN", async () => {
+      const mockRepository = createMockRepository();
+      const authService = new AuthService(mockRepository);
+
+      const result = await authService.register({
+        ...registrationInput,
+        role: "ADMIN",
+      } as typeof registrationInput);
+
+      const savedUser = mockRepository.createUser.mock.calls[0][0] as Record<
+        string,
+        unknown
+      >;
+
+      expect(savedUser.role).not.toBe("ADMIN");
+      expect(result.role).toBe("USER");
     });
 
     it("should not expose password or passwordHash in the response", async () => {
