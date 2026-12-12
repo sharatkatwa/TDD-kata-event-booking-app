@@ -1,4 +1,5 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, type Mock } from "vitest";
+import type { EventRepository } from "../../modules/events/event.repository.js";
 import { EventService } from "../../modules/events/event.service.js";
 import { ApiError } from "../../utils/apiError.js";
 import {
@@ -8,26 +9,27 @@ import {
   storedEvent,
 } from "./constants.js";
 
+type MockEventRepository = {
+  [K in keyof EventRepository]: Mock<EventRepository[K]>;
+};
+
 const createMockEventRepository = (
-  overrides: Partial<{
-    findById: ReturnType<typeof vi.fn>;
-    findByEventCode: ReturnType<typeof vi.fn>;
-    create: ReturnType<typeof vi.fn>;
-    findUpcoming: ReturnType<typeof vi.fn>;
-    search: ReturnType<typeof vi.fn>;
-    update: ReturnType<typeof vi.fn>;
-    softDelete: ReturnType<typeof vi.fn>;
-    addSeats: ReturnType<typeof vi.fn>;
-  }> = {},
-) => ({
-  findById: vi.fn().mockResolvedValue(storedEvent),
-  findByEventCode: vi.fn().mockResolvedValue(null),
-  create: vi.fn().mockResolvedValue(storedEvent),
-  findUpcoming: vi.fn().mockResolvedValue([storedEvent]),
-  search: vi.fn().mockResolvedValue([storedEvent]),
-  update: vi.fn().mockResolvedValue(storedEvent),
-  softDelete: vi.fn().mockResolvedValue({ ...storedEvent, deletedAt: new Date() }),
-  addSeats: vi.fn().mockResolvedValue({
+  overrides: Partial<MockEventRepository> = {},
+): MockEventRepository => ({
+  findById: vi.fn<EventRepository["findById"]>().mockResolvedValue(storedEvent),
+  findByEventCode: vi
+    .fn<EventRepository["findByEventCode"]>()
+    .mockResolvedValue(null),
+  create: vi.fn<EventRepository["create"]>().mockResolvedValue(storedEvent),
+  findUpcoming: vi
+    .fn<EventRepository["findUpcoming"]>()
+    .mockResolvedValue([storedEvent]),
+  search: vi.fn<EventRepository["search"]>().mockResolvedValue([storedEvent]),
+  update: vi.fn<EventRepository["update"]>().mockResolvedValue(storedEvent),
+  softDelete: vi
+    .fn<EventRepository["softDelete"]>()
+    .mockResolvedValue({ ...storedEvent, deletedAt: new Date() }),
+  addSeats: vi.fn<EventRepository["addSeats"]>().mockResolvedValue({
     ...storedEvent,
     availableSeats: storedEvent.availableSeats + 50,
   }),
