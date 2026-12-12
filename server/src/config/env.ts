@@ -5,6 +5,7 @@ dotenv.config();
 
 const nodeEnv = process.env['NODE_ENV'] ?? 'development';
 const isProductionEnv = nodeEnv === 'production';
+const isTestEnv = nodeEnv === 'test';
 
 function required(name: string, fallback?: string): string {
   const value = process.env[name] ?? fallback;
@@ -19,10 +20,9 @@ const parsedPort = Number(process.env['PORT'] ?? 3000);
 export const env: AppEnv = {
   port: Number.isFinite(parsedPort) && parsedPort > 0 ? parsedPort : 3000,
   nodeEnv,
-  databaseUrl:
-    nodeEnv === 'test'
-      ? (process.env['DATABASE_URL'] ?? '')
-      : required('DATABASE_URL'),
+  databaseUrl: isTestEnv
+    ? (process.env['DATABASE_URL_TEST'] ?? process.env['DATABASE_URL'] ?? '')
+    : required('DATABASE_URL'),
   jwtSecret: required(
     'JWT_SECRET',
     isProductionEnv ? undefined : 'DEV_JWT_SECRET',
