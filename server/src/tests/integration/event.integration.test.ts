@@ -41,7 +41,7 @@ const createTestEventApp = (
   };
 
   const eventService = new EventService(mockRepo);
-  const app = createApp({ eventService } as Record<string, unknown>);
+  const app = createApp({ eventService });
   const userToken = signAccessToken({
     userId: user.id,
     email: user.email,
