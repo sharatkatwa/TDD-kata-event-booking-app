@@ -57,6 +57,7 @@ describe("Auth routing, Login, and Register", () => {
   });
 
   it("blocks regular USER from admin routes and redirects to /events", async () => {
+    vi.spyOn(apiClient, "get").mockResolvedValue({ data: { events: [] } });
     localStorage.setItem(AUTH_TOKEN_KEY, "user-jwt");
     localStorage.setItem(
       AUTH_USER_KEY,
@@ -70,7 +71,9 @@ describe("Auth routing, Login, and Register", () => {
 
     renderWithRouter("/admin/events");
 
-    expect(await screen.findByText("Events")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Discover Upcoming Events" }),
+    ).toBeInTheDocument();
     expect(screen.queryByText("Manage Events")).not.toBeInTheDocument();
   });
 
@@ -92,6 +95,7 @@ describe("Auth routing, Login, and Register", () => {
   });
 
   it("validates login form, calls POST /auth/login, stores JWT, and redirects", async () => {
+    vi.spyOn(apiClient, "get").mockResolvedValue({ data: { events: [] } });
     const postSpy = vi.spyOn(apiClient, "post").mockResolvedValueOnce({
       data: {
         message: "Login successful",
@@ -122,7 +126,9 @@ describe("Auth routing, Login, and Register", () => {
     });
 
     expect(localStorage.getItem(AUTH_TOKEN_KEY)).toBe("jwt-access-token");
-    expect(await screen.findByText("Events")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Discover Upcoming Events" }),
+    ).toBeInTheDocument();
   });
 
   it("displays backend error message when login fails", async () => {
