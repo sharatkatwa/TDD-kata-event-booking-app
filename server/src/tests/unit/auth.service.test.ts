@@ -1,20 +1,23 @@
 import { describe, it, expect, vi } from "vitest";
 import { AuthService } from "../../modules/auth/auth.service.js";
+import { verifyAccessToken } from "../../utils/jwt.js";
+import {
+  user,
+  registrationInput,
+  storedUser,
+  loginInput,
+} from "./constants.js";
 
-const user = {
-  id: "user-123",
-  name: "Sharat",
-  email: "sharat@example.com",
-  role: "USER",
-};
-
-const registrationInput = {
-  name: user.name,
-  email: user.email,
-  password: "Password@123",
-};
-
-const createMockRepository = (existingUser = null, createdUser = user) => ({
+const createMockRepository = (
+  existingUser: any = null,
+  createdUser: {
+    id: string;
+    name: string;
+    email: string;
+    role: "USER" | "ADMIN";
+    passwordHash?: string;
+  } = user,
+) => ({
   findUserByEmail: vi.fn().mockResolvedValue(existingUser),
   createUser: vi.fn().mockResolvedValue(createdUser),
 });
@@ -65,6 +68,66 @@ describe("AuthService", () => {
 
       expect(result).not.toHaveProperty("password");
       expect(result).not.toHaveProperty("passwordHash");
+    });
+  });
+
+  describe("login", () => {
+    it("should login a user with valid credentials and return an access token", async () => {
+      const mockRepository = createMockRepository(storedUser);
+      const authService = new AuthService(mockRepository);
+
+      const result = await authService.login(loginInput);
+
+      expect(mockRepository.findUserByEmail).toHaveBeenCalledWith(
+        loginInput.email,
+      );
+      expect(typeof result.accessToken).toBe("string");
+      expect(result.accessToken.length).toBeGreaterThan(0);
+
+      const payload = verifyAccessToken(result.accessToken);
+      expect(payload).toEqual({
+        userId: storedUser.id,
+        email: storedUser.email,
+        role: storedUser.role,
+      });
+
+      expect(result.user).toEqual({
+        id: storedUser.id,
+        name: storedUser.name,
+        email: storedUser.email,
+        role: storedUser.role,
+      });
+    });
+
+    it("should reject login if user with email does not exist", async () => {
+      const mockRepository = createMockRepository(null);
+      const authService = new AuthService(mockRepository);
+
+      await expect(authService.login(loginInput)).rejects.toThrow(
+        "Invalid email or password",
+      );
+    });
+
+    it("should reject login if password is incorrect", async () => {
+      const mockRepository = createMockRepository(storedUser);
+      const authService = new AuthService(mockRepository);
+
+      await expect(
+        authService.login({
+          email: loginInput.email,
+          password: "WrongPassword@123",
+        }),
+      ).rejects.toThrow("Invalid email or password");
+    });
+
+    it("should not expose password or passwordHash in the login user response", async () => {
+      const mockRepository = createMockRepository(storedUser);
+      const authService = new AuthService(mockRepository);
+
+      const result = await authService.login(loginInput);
+
+      expect(result.user).not.toHaveProperty("password");
+      expect(result.user).not.toHaveProperty("passwordHash");
     });
   });
 });

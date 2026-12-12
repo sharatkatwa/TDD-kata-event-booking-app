@@ -11,7 +11,7 @@ export class AuthService {
       throw new Error("Email already registered");
     }
 
-    const passwordHash = await bcrypt.hash(input.password, 12);
+    const passwordHash = await bcrypt.hash(input.password, 10);
 
     const user = await this.authRepository.createUser({
       name: input.name,
@@ -26,4 +26,5 @@ export class AuthService {
       role: user.role,
     };
   }
+  async login(){}
 }
