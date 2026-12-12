@@ -39,7 +39,7 @@ const createTestBookingApp = (
   };
 
   const bookingService = new BookingService(mockRepo);
-  const app = createApp({ bookingService } as Record<string, unknown>);
+  const app = createApp({ bookingService });
   const userToken = signAccessToken({
     userId: user.id,
     email: user.email,

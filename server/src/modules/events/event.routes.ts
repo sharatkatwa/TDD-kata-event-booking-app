@@ -1,11 +1,15 @@
 import { Router } from "express";
 import { authenticate, requireAdmin } from "../../middleware/auth.middleware.js";
+import type { BookingController } from "../bookings/booking.controller.js";
 import type { EventController } from "./event.controller.js";
 
 /**
  * Creates the Express router for `/api/events` endpoints.
  */
-export function createEventRouter(eventController: EventController): Router {
+export function createEventRouter(
+  eventController: EventController,
+  bookingController?: BookingController,
+): Router {
   const router = Router();
 
   router.use(authenticate);
@@ -16,6 +20,10 @@ export function createEventRouter(eventController: EventController): Router {
   router.put("/:id", requireAdmin, eventController.update);
   router.delete("/:id", requireAdmin, eventController.delete);
   router.post("/:id/add-seats", requireAdmin, eventController.addSeats);
+
+  if (bookingController) {
+    router.post("/:id/book", bookingController.book);
+  }
 
   return router;
 }
