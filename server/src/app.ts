@@ -1,42 +1,39 @@
-import express, {
-  type Express,
-  type NextFunction,
-  type Request,
-  type Response,
-} from 'express';
-import cookieParser from 'cookie-parser';
-import { ApiError } from './utils/apiError.js';
+import express, { type Express, type Request, type Response } from "express";
+import cookieParser from "cookie-parser";
+import { errorHandler, notFoundHandler } from "./middleware/error.middleware.js";
+import { createApiRouter, type ApiRouterDependencies } from "./routes/index.js";
 
-const app: Express = express();
+export type AppDependencies = ApiRouterDependencies;
 
-// Built-in middlewares
-app.use(express.json({ limit: '10kb' }));
-app.use(express.urlencoded({ extended: true, limit: '10kb' }));
-app.use(cookieParser());
+/**
+ * Builds and configures the Express application with injectable module dependencies.
+ */
+export function createApp(deps: AppDependencies = {}): Express {
+  const app: Express = express();
 
-// Routes
-app.get('/', (_req: Request, res: Response) => {
-  res.json({ message: 'API is running' });
-});
+  // Built-in middlewares
+  app.use(express.json({ limit: "10kb" }));
+  app.use(express.urlencoded({ extended: true, limit: "10kb" }));
+  app.use(cookieParser());
 
-app.get('/health', (_req: Request, res: Response) => {
-  res.status(200).json({ status: 'ok' });
-});
+  // Routes
+  app.get("/", (_req: Request, res: Response) => {
+    res.json({ message: "API is running" });
+  });
 
-// 404 handler
-app.use((_req: Request, res: Response) => {
-  res.status(404).json({ error: 'Route not found' });
-});
+  app.get("/health", (_req: Request, res: Response) => {
+    res.status(200).json({ status: "ok" });
+  });
 
-// Global error handler
-app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
-  if (err instanceof ApiError) {
-    res.status(err.statusCode).json({ error: err.message });
-    return;
-  }
+  app.use("/api", createApiRouter(deps));
 
-  console.error(err.stack);
-  res.status(500).json({ error: 'Internal server error' });
-});
+  // 404 & global error handlers
+  app.use(notFoundHandler);
+  app.use(errorHandler);
+
+  return app;
+}
+
+const app: Express = createApp();
 
 export default app;

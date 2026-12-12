@@ -4,15 +4,15 @@
   "target": "postgres",
   "profileHash": "acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310",
   "roots": {
-    "Booking": {
+    "bookings": {
       "model": "Booking",
       "namespace": "public"
     },
-    "Event": {
+    "events": {
       "model": "Event",
       "namespace": "public"
     },
-    "User": {
+    "users": {
       "model": "User",
       "namespace": "public"
     }
@@ -34,7 +34,7 @@
               }
             ]
           },
-          "Role": {
+          "UserRole": {
             "codecId": "pg/text@1",
             "members": [
               {
@@ -74,14 +74,14 @@
               "eventId": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/int4@1",
+                  "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
               },
               "id": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/int4@1",
+                  "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
               },
@@ -102,7 +102,11 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/numeric@1",
-                  "kind": "scalar"
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
                 }
               },
               "tickets": {
@@ -116,13 +120,17 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/numeric@1",
-                  "kind": "scalar"
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
                 }
               },
               "userId": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/int4@1",
+                  "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
               }
@@ -192,7 +200,7 @@
                 }
               },
               "namespaceId": "public",
-              "table": "Booking"
+              "table": "bookings"
             }
           },
           "Event": {
@@ -241,7 +249,7 @@
               "id": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/int4@1",
+                  "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
               },
@@ -266,7 +274,11 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/numeric@1",
-                  "kind": "scalar"
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
                 }
               },
               "updatedAt": {
@@ -341,7 +353,7 @@
                 }
               },
               "namespaceId": "public",
-              "table": "Event"
+              "table": "events"
             }
           },
           "User": {
@@ -366,7 +378,7 @@
               "id": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/int4@1",
+                  "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
               },
@@ -392,7 +404,7 @@
                 },
                 "valueSet": {
                   "entityKind": "enum",
-                  "entityName": "Role",
+                  "entityName": "UserRole",
                   "namespaceId": "public",
                   "plane": "domain"
                 }
@@ -450,7 +462,7 @@
                 }
               },
               "namespaceId": "public",
-              "table": "User"
+              "table": "users"
             }
           }
         }
@@ -462,12 +474,22 @@
       "public": {
         "entries": {
           "table": {
-            "Booking": {
+            "bookings": {
               "checks": [
                 {
                   "expression": "\"status\" IN ('CONFIRMED', 'CANCELLED')",
-                  "name": "Booking_status_check_77be1567",
-                  "prefix": "Booking_status_check"
+                  "name": "bookings_status_check_77be1567",
+                  "prefix": "bookings_status_check"
+                },
+                {
+                  "expression": "\"tickets\" >= 1",
+                  "name": "bookings_tickets_positive_1a0212d7",
+                  "prefix": "bookings_tickets_positive"
+                },
+                {
+                  "expression": "\"totalPrice\" = \"ticketPriceAtBooking\" * \"tickets\"",
+                  "name": "bookings_total_consistent_eff2f3c2",
+                  "prefix": "bookings_total_consistent"
                 }
               ],
               "columns": {
@@ -492,17 +514,13 @@
                   }
                 },
                 "eventId": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 },
                 "id": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "default": {
-                    "expression": "autoincrement()",
-                    "kind": "function"
-                  },
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 },
                 "status": {
@@ -523,7 +541,11 @@
                 "ticketPriceAtBooking": {
                   "codecId": "pg/numeric@1",
                   "dataType": "pg/numeric",
-                  "nullable": false
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
                 },
                 "tickets": {
                   "codecId": "pg/int4@1",
@@ -533,51 +555,57 @@
                 "totalPrice": {
                   "codecId": "pg/numeric@1",
                   "dataType": "pg/numeric",
-                  "nullable": false
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
                 },
                 "userId": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "Booking_eventId_idx_6a266d47"
+                    "name": "bookings_eventId_idx_6a266d47"
                   },
+                  "onDelete": "restrict",
                   "source": {
                     "columns": [
                       "eventId"
                     ],
                     "namespaceId": "public",
-                    "tableName": "Booking"
+                    "tableName": "bookings"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "Event"
+                    "tableName": "events"
                   }
                 },
                 {
                   "index": {
-                    "name": "Booking_userId_idx_a489d58a"
+                    "name": "bookings_userId_idx_a489d58a"
                   },
+                  "onDelete": "restrict",
                   "source": {
                     "columns": [
                       "userId"
                     ],
                     "namespaceId": "public",
-                    "tableName": "Booking"
+                    "tableName": "bookings"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "User"
+                    "tableName": "users"
                   }
                 }
               ],
@@ -586,16 +614,25 @@
                   "columns": [
                     "eventId"
                   ],
-                  "name": "Booking_eventId_idx_6a266d47",
-                  "prefix": "Booking_eventId_idx",
+                  "name": "bookings_eventId_idx_6a266d47",
+                  "prefix": "bookings_eventId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userId",
+                    "bookedAt"
+                  ],
+                  "name": "bookings_userId_bookedAt_idx_774ec0b5",
+                  "prefix": "bookings_userId_bookedAt_idx",
                   "unique": false
                 },
                 {
                   "columns": [
                     "userId"
                   ],
-                  "name": "Booking_userId_idx_a489d58a",
-                  "prefix": "Booking_userId_idx",
+                  "name": "bookings_userId_idx_a489d58a",
+                  "prefix": "bookings_userId_idx",
                   "unique": false
                 }
               ],
@@ -606,7 +643,19 @@
               },
               "uniques": []
             },
-            "Event": {
+            "events": {
+              "checks": [
+                {
+                  "expression": "\"ticketPrice\" >= 0",
+                  "name": "events_price_nonnegative_e3cf61e2",
+                  "prefix": "events_price_nonnegative"
+                },
+                {
+                  "expression": "\"availableSeats\" >= 0",
+                  "name": "events_seats_nonnegative_020dc9c3",
+                  "prefix": "events_seats_nonnegative"
+                }
+              ],
               "columns": {
                 "availableSeats": {
                   "codecId": "pg/int4@1",
@@ -644,12 +693,8 @@
                   "nullable": false
                 },
                 "id": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "default": {
-                    "expression": "autoincrement()",
-                    "kind": "function"
-                  },
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 },
                 "name": {
@@ -668,7 +713,11 @@
                 "ticketPrice": {
                   "codecId": "pg/numeric@1",
                   "dataType": "pg/numeric",
-                  "nullable": false
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-date@1",
@@ -685,7 +734,25 @@
                 }
               },
               "foreignKeys": [],
-              "indexes": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "category",
+                    "startsAt"
+                  ],
+                  "name": "events_category_startsAt_idx_d88f8b1d",
+                  "prefix": "events_category_startsAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "startsAt"
+                  ],
+                  "name": "events_startsAt_idx_5ff0df68",
+                  "prefix": "events_startsAt_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -699,12 +766,12 @@
                 }
               ]
             },
-            "User": {
+            "users": {
               "checks": [
                 {
                   "expression": "\"role\" IN ('USER', 'ADMIN')",
-                  "name": "User_role_check_1954e8c0",
-                  "prefix": "User_role_check"
+                  "name": "users_role_check_1954e8c0",
+                  "prefix": "users_role_check"
                 }
               ],
               "columns": {
@@ -726,12 +793,8 @@
                   "nullable": false
                 },
                 "id": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "default": {
-                    "expression": "autoincrement()",
-                    "kind": "function"
-                  },
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 },
                 "name": {
@@ -754,7 +817,7 @@
                   "nullable": false,
                   "valueSet": {
                     "entityKind": "valueSet",
-                    "entityName": "Role",
+                    "entityName": "UserRole",
                     "namespaceId": "public",
                     "plane": "storage"
                   }
@@ -792,7 +855,7 @@
                 "CANCELLED"
               ]
             },
-            "Role": {
+            "UserRole": {
               "kind": "valueSet",
               "values": [
                 "USER",
@@ -805,37 +868,31 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "3923e6d089c1ecca66a545e9b0b081becf6a076c13cb8a41a7ba81c304264982"
+    "storageHash": "bd2d04249367a49875fc0430f51117d06ced52cf0850fc93a7fa5c4571aac00c"
   },
   "execution": {
-    "executionHash": "5d7219b38b93ee7d682e9c84832421a91cd661e4f94a9d3f7ba1d2f8ac528894",
+    "executionHash": "6f3012740b4094dab330f89df384daf61f62bd15a9856e669e753c1f8aaa0e74",
     "mutations": {
       "defaults": [
         {
           "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
+            "id": "uuidv4",
+            "kind": "generator"
           },
           "ref": {
-            "entry": "Booking",
-            "field": "bookedAt",
+            "entry": "bookings",
+            "field": "id",
             "namespace": "public"
           }
         },
         {
           "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
+            "id": "uuidv4",
+            "kind": "generator"
           },
           "ref": {
-            "entry": "Event",
-            "field": "createdAt",
+            "entry": "events",
+            "field": "id",
             "namespace": "public"
           }
         },
@@ -855,22 +912,19 @@
             }
           },
           "ref": {
-            "entry": "Event",
+            "entry": "events",
             "field": "updatedAt",
             "namespace": "public"
           }
         },
         {
           "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
+            "id": "uuidv4",
+            "kind": "generator"
           },
           "ref": {
-            "entry": "User",
-            "field": "createdAt",
+            "entry": "users",
+            "field": "id",
             "namespace": "public"
           }
         },
@@ -890,7 +944,7 @@
             }
           },
           "ref": {
-            "entry": "User",
+            "entry": "users",
             "field": "updatedAt",
             "namespace": "public"
           }

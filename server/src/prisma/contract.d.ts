@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'3923e6d089c1ecca66a545e9b0b081becf6a076c13cb8a41a7ba81c304264982'>;
+  StorageHashBase<'bd2d04249367a49875fc0430f51117d06ced52cf0850fc93a7fa5c4571aac00c'>;
 export type ExecutionHash =
-  ExecutionHashBase<'5d7219b38b93ee7d682e9c84832421a91cd661e4f94a9d3f7ba1d2f8ac528894'>;
+  ExecutionHashBase<'6f3012740b4094dab330f89df384daf61f62bd15a9856e669e753c1f8aaa0e74'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -303,13 +303,13 @@ export type FieldInputTypes = FieldTypesFromDomain<
 >;
 type ColumnTypeOverrides = {
   readonly public: {
-    readonly Booking: {
+    readonly bookings: {
       readonly status: {
         readonly output: 'CONFIRMED' | 'CANCELLED';
         readonly input: 'CONFIRMED' | 'CANCELLED';
       };
     };
-    readonly User: {
+    readonly users: {
       readonly role: { readonly output: 'USER' | 'ADMIN'; readonly input: 'USER' | 'ADMIN' };
     };
   };
@@ -398,7 +398,7 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
-            readonly Booking: {
+            readonly bookings: {
               columns: {
                 readonly bookedAt: {
                   readonly dataType: 'pg/timestamptz';
@@ -416,19 +416,15 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly eventId: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
                 readonly id: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
                   readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'function';
-                    readonly expression: 'autoincrement()';
-                  };
                   readonly many: false;
                 };
                 readonly status: {
@@ -445,6 +441,7 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/numeric';
                   readonly codecId: 'pg/numeric@1';
                   readonly nullable: false;
+                  readonly typeParams: { readonly precision: 10; readonly scale: 2 };
                   readonly many: false;
                 };
                 readonly tickets: {
@@ -457,11 +454,12 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/numeric';
                   readonly codecId: 'pg/numeric@1';
                   readonly nullable: false;
+                  readonly typeParams: { readonly precision: 10; readonly scale: 2 };
                   readonly many: false;
                 };
                 readonly userId: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -470,14 +468,20 @@ type ContractBase = Omit<
               uniques: readonly [];
               indexes: readonly [
                 {
-                  readonly name: 'Booking_eventId_idx_6a266d47';
-                  readonly prefix: 'Booking_eventId_idx';
+                  readonly name: 'bookings_eventId_idx_6a266d47';
+                  readonly prefix: 'bookings_eventId_idx';
                   readonly columns: readonly ['eventId'];
                   readonly unique: false;
                 },
                 {
-                  readonly name: 'Booking_userId_idx_a489d58a';
-                  readonly prefix: 'Booking_userId_idx';
+                  readonly name: 'bookings_userId_bookedAt_idx_774ec0b5';
+                  readonly prefix: 'bookings_userId_bookedAt_idx';
+                  readonly columns: readonly ['userId', 'bookedAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'bookings_userId_idx_a489d58a';
+                  readonly prefix: 'bookings_userId_idx';
                   readonly columns: readonly ['userId'];
                   readonly unique: false;
                 },
@@ -486,30 +490,30 @@ type ContractBase = Omit<
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Booking';
+                    readonly tableName: 'bookings';
                     readonly columns: readonly ['eventId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Event';
+                    readonly tableName: 'events';
                     readonly columns: readonly ['id'];
                   };
                 },
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Booking';
+                    readonly tableName: 'bookings';
                     readonly columns: readonly ['userId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'User';
+                    readonly tableName: 'users';
                     readonly columns: readonly ['id'];
                   };
                 },
               ];
             };
-            readonly Event: {
+            readonly events: {
               columns: {
                 readonly availableSeats: {
                   readonly dataType: 'pg/int4';
@@ -545,13 +549,9 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly id: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
                   readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'function';
-                    readonly expression: 'autoincrement()';
-                  };
                   readonly many: false;
                 };
                 readonly name: {
@@ -571,6 +571,7 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/numeric';
                   readonly codecId: 'pg/numeric@1';
                   readonly nullable: false;
+                  readonly typeParams: { readonly precision: 10; readonly scale: 2 };
                   readonly many: false;
                 };
                 readonly updatedAt: {
@@ -589,10 +590,23 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [{ readonly columns: readonly ['eventCode'] }];
-              indexes: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'events_category_startsAt_idx_d88f8b1d';
+                  readonly prefix: 'events_category_startsAt_idx';
+                  readonly columns: readonly ['category', 'startsAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'events_startsAt_idx_5ff0df68';
+                  readonly prefix: 'events_startsAt_idx';
+                  readonly columns: readonly ['startsAt'];
+                  readonly unique: false;
+                },
+              ];
               foreignKeys: readonly [];
             };
-            readonly User: {
+            readonly users: {
               columns: {
                 readonly createdAt: {
                   readonly dataType: 'pg/timestamptz';
@@ -609,13 +623,9 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly id: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
                   readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'function';
-                    readonly expression: 'autoincrement()';
-                  };
                   readonly many: false;
                 };
                 readonly name: {
@@ -659,7 +669,7 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['CONFIRMED', 'CANCELLED'];
             };
-            readonly Role: {
+            readonly UserRole: {
               readonly kind: 'valueSet';
               readonly values: readonly ['USER', 'ADMIN'];
             };
@@ -674,9 +684,9 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
-    readonly Booking: { readonly namespace: 'public' & NamespaceId; readonly model: 'Booking' };
-    readonly Event: { readonly namespace: 'public' & NamespaceId; readonly model: 'Event' };
-    readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+    readonly bookings: { readonly namespace: 'public' & NamespaceId; readonly model: 'Booking' };
+    readonly events: { readonly namespace: 'public' & NamespaceId; readonly model: 'Event' };
+    readonly users: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
   };
   readonly domain: {
     readonly namespaces: {
@@ -702,11 +712,11 @@ type ContractBase = Omit<
               };
               readonly eventId: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
               readonly id: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
               readonly status: {
                 readonly nullable: false;
@@ -714,7 +724,11 @@ type ContractBase = Omit<
               };
               readonly ticketPriceAtBooking: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/numeric@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 10; readonly scale: 2 };
+                };
               };
               readonly tickets: {
                 readonly nullable: false;
@@ -722,11 +736,15 @@ type ContractBase = Omit<
               };
               readonly totalPrice: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/numeric@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 10; readonly scale: 2 };
+                };
               };
               readonly userId: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
             };
             readonly relations: {
@@ -753,7 +771,7 @@ type ContractBase = Omit<
               };
             };
             readonly storage: {
-              readonly table: 'Booking';
+              readonly table: 'bookings';
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly bookedAt: { readonly column: 'bookedAt' };
@@ -800,7 +818,7 @@ type ContractBase = Omit<
               };
               readonly id: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
               readonly name: {
                 readonly nullable: false;
@@ -816,7 +834,11 @@ type ContractBase = Omit<
               };
               readonly ticketPrice: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/numeric@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 10; readonly scale: 2 };
+                };
               };
               readonly updatedAt: {
                 readonly nullable: false;
@@ -845,7 +867,7 @@ type ContractBase = Omit<
               };
             };
             readonly storage: {
-              readonly table: 'Event';
+              readonly table: 'events';
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly availableSeats: { readonly column: 'availableSeats' };
@@ -878,7 +900,7 @@ type ContractBase = Omit<
               };
               readonly id: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
               readonly name: {
                 readonly nullable: false;
@@ -915,7 +937,7 @@ type ContractBase = Omit<
               };
             };
             readonly storage: {
-              readonly table: 'User';
+              readonly table: 'users';
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly createdAt: { readonly column: 'createdAt' };
@@ -937,7 +959,7 @@ type ContractBase = Omit<
               { readonly name: 'CANCELLED'; readonly value: 'CANCELLED' },
             ];
           };
-          readonly Role: {
+          readonly UserRole: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
               { readonly name: 'USER'; readonly value: 'USER' },
@@ -950,7 +972,7 @@ type ContractBase = Omit<
             { readonly name: 'CONFIRMED'; readonly value: 'CONFIRMED' },
             { readonly name: 'CANCELLED'; readonly value: 'CANCELLED' },
           ];
-          readonly Role: readonly [
+          readonly UserRole: readonly [
             { readonly name: 'USER'; readonly value: 'USER' },
             { readonly name: 'ADMIN'; readonly value: 'ADMIN' },
           ];
@@ -986,26 +1008,18 @@ type ContractBase = Omit<
     readonly mutations: {
       readonly defaults: readonly [
         {
-          readonly onCreate: {
-            readonly id: 'timestampNow';
-            readonly kind: 'generator';
-            readonly params: { readonly precision: 3 };
-          };
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {
-            readonly entry: 'Booking';
-            readonly field: 'bookedAt';
+            readonly entry: 'bookings';
+            readonly field: 'id';
             readonly namespace: 'public';
           };
         },
         {
-          readonly onCreate: {
-            readonly id: 'timestampNow';
-            readonly kind: 'generator';
-            readonly params: { readonly precision: 3 };
-          };
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {
-            readonly entry: 'Event';
-            readonly field: 'createdAt';
+            readonly entry: 'events';
+            readonly field: 'id';
             readonly namespace: 'public';
           };
         },
@@ -1021,20 +1035,16 @@ type ContractBase = Omit<
             readonly params: { readonly precision: 3 };
           };
           readonly ref: {
-            readonly entry: 'Event';
+            readonly entry: 'events';
             readonly field: 'updatedAt';
             readonly namespace: 'public';
           };
         },
         {
-          readonly onCreate: {
-            readonly id: 'timestampNow';
-            readonly kind: 'generator';
-            readonly params: { readonly precision: 3 };
-          };
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {
-            readonly entry: 'User';
-            readonly field: 'createdAt';
+            readonly entry: 'users';
+            readonly field: 'id';
             readonly namespace: 'public';
           };
         },
@@ -1050,7 +1060,7 @@ type ContractBase = Omit<
             readonly params: { readonly precision: 3 };
           };
           readonly ref: {
-            readonly entry: 'User';
+            readonly entry: 'users';
             readonly field: 'updatedAt';
             readonly namespace: 'public';
           };
