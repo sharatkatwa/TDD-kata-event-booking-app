@@ -16,6 +16,10 @@ function required(name: string, fallback?: string): string {
 }
 
 const parsedPort = Number(process.env['PORT'] ?? 3000);
+const corsOrigins = (process.env['CORS_ORIGIN'] ?? 'http://localhost:5173')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
 export const env: AppEnv = {
   port: Number.isFinite(parsedPort) && parsedPort > 0 ? parsedPort : 3000,
@@ -28,6 +32,7 @@ export const env: AppEnv = {
     isProductionEnv ? undefined : 'DEV_JWT_SECRET',
   ),
   jwtExpiresIn: process.env['JWT_EXPIRES_IN'] ?? '1d',
+  corsOrigins,
 };
 
 export const isProduction = isProductionEnv;
