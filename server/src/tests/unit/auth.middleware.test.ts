@@ -7,7 +7,10 @@ import jwt from "jsonwebtoken";
 import request from "supertest";
 import { describe, it, expect, vi } from "vitest";
 import { env } from "../../config/env.js";
-import { authenticate } from "../../middleware/auth.middleware.js";
+import {
+  authenticate,
+  requireAdmin,
+} from "../../middleware/auth.middleware.js";
 import { ApiError } from "../../utils/apiError.js";
 import { signAccessToken } from "../../utils/jwt.js";
 import { user } from "./constants.js";
@@ -117,5 +120,72 @@ describe("authenticate middleware", () => {
         role: user.role,
       },
     });
+  });
+});
+
+describe("requireAdmin middleware", () => {
+  const createAdminTestApp = () => {
+    const app = express();
+    app.get(
+      "/admin-only",
+      authenticate,
+      requireAdmin,
+      (_req: Request, res: Response) => {
+        res.status(200).json({ ok: true });
+      },
+    );
+    app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+      if (err instanceof ApiError) {
+        res.status(err.statusCode).json({ error: err.message });
+        return;
+      }
+      res.status(500).json({ error: "Internal server error" });
+    });
+    return app;
+  };
+
+  it("should reject unauthenticated requests when req.user is missing", () => {
+    const req = {} as Request;
+    const res = {} as Response;
+    const next = vi.fn();
+
+    requireAdmin(req, res, next);
+
+    expect(next).toHaveBeenCalledTimes(1);
+    const err = next.mock.calls[0][0];
+    expect(err).toBeInstanceOf(ApiError);
+    expect((err as ApiError).statusCode).toBe(401);
+  });
+
+  it("should reject non-admin users with 403 Forbidden", async () => {
+    const app = createAdminTestApp();
+    const userToken = signAccessToken({
+      userId: user.id,
+      email: user.email,
+      role: "USER",
+    });
+
+    const response = await request(app)
+      .get("/admin-only")
+      .set("Authorization", `Bearer ${userToken}`);
+
+    expect(response.status).toBe(403);
+    expect(response.body).toEqual({ error: "Forbidden: admin access required" });
+  });
+
+  it("should allow admin users to proceed", async () => {
+    const app = createAdminTestApp();
+    const adminToken = signAccessToken({
+      userId: "admin-123",
+      email: "admin@example.com",
+      role: "ADMIN",
+    });
+
+    const response = await request(app)
+      .get("/admin-only")
+      .set("Authorization", `Bearer ${adminToken}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ ok: true });
   });
 });
