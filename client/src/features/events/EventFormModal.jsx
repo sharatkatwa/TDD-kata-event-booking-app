@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
+import ImageUpload from "../../components/shared/ImageUpload.jsx";
 import Button from "../../components/ui/Button.jsx";
 import Input from "../../components/ui/Input.jsx";
 import Modal from "../../components/ui/Modal.jsx";
@@ -35,6 +37,7 @@ function getDefaultStartDateTime() {
 
 export default function EventFormModal({ event = null, isOpen, onClose }) {
   const isEdit = Boolean(event);
+  const [isImageUploading, setIsImageUploading] = useState(false);
   const createMutation = useCreateEventMutation();
   const updateMutation = useUpdateEventMutation();
   const activeMutation = isEdit ? updateMutation : createMutation;
@@ -42,6 +45,8 @@ export default function EventFormModal({ event = null, isOpen, onClose }) {
   const {
     register,
     handleSubmit,
+    control,
+    setValue,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(eventFormSchema),
@@ -51,6 +56,7 @@ export default function EventFormModal({ event = null, isOpen, onClose }) {
           eventCode: event.eventCode ?? "",
           category: event.category ?? "concert",
           venue: event.venue ?? "",
+          imageUrl: event.imageUrl ?? "",
           startsAt: toDateTimeLocalValue(event.startsAt),
           ticketPrice: event.ticketPrice ?? 0,
           availableSeats: event.availableSeats ?? 0,
@@ -60,11 +66,14 @@ export default function EventFormModal({ event = null, isOpen, onClose }) {
           eventCode: "",
           category: "concert",
           venue: "",
+          imageUrl: "",
           startsAt: getDefaultStartDateTime(),
           ticketPrice: "",
           availableSeats: "",
         },
   });
+
+  const imageUrl = useWatch({ control, name: "imageUrl" });
 
   if (!isOpen) return null;
 
@@ -74,6 +83,7 @@ export default function EventFormModal({ event = null, isOpen, onClose }) {
       eventCode: values.eventCode.trim(),
       category: values.category.trim(),
       venue: values.venue.trim(),
+      imageUrl: values.imageUrl?.trim() ? values.imageUrl.trim() : null,
       startsAt: new Date(values.startsAt).toISOString(),
       ticketPrice: Number(values.ticketPrice),
       availableSeats: Number(values.availableSeats),
@@ -102,7 +112,7 @@ export default function EventFormModal({ event = null, isOpen, onClose }) {
           <Button
             variant="outline"
             onClick={onClose}
-            disabled={activeMutation.isPending}
+            disabled={activeMutation.isPending || isImageUploading}
           >
             Cancel
           </Button>
@@ -110,6 +120,7 @@ export default function EventFormModal({ event = null, isOpen, onClose }) {
             type="submit"
             form="admin-event-form"
             variant="primary"
+            disabled={isImageUploading}
             isLoading={activeMutation.isPending}
           >
             Save Event
@@ -176,6 +187,21 @@ export default function EventFormModal({ event = null, isOpen, onClose }) {
           containerClassName="sm:col-span-2"
           error={errors.venue?.message}
           {...register("venue")}
+        />
+
+        <ImageUpload
+          label="Event image"
+          value={imageUrl}
+          folder="/events"
+          disabled={activeMutation.isPending}
+          onUploadingChange={setIsImageUploading}
+          onChange={(asset) =>
+            setValue("imageUrl", asset?.url ?? "", {
+              shouldDirty: true,
+              shouldValidate: true,
+            })
+          }
+          className="sm:col-span-2"
         />
 
         <Input

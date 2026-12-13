@@ -51,6 +51,16 @@ export default function EventDetailsModal({
       }
     >
       <div className="flex flex-col gap-4">
+        {event.imageUrl && (
+          <div className="overflow-hidden rounded-lg border border-outline-variant/70 bg-surface-container-low">
+            <img
+              src={event.imageUrl}
+              alt={event.name}
+              className="h-44 w-full object-cover"
+            />
+          </div>
+        )}
+
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="primary" className="capitalize">
             {event.category}

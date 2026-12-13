@@ -22,12 +22,38 @@ export class EventService {
       name: event.name,
       venue: event.venue,
       category: event.category,
+      imageUrl: event.imageUrl ?? null,
       startsAt: event.startsAt,
       ticketPrice: Number(event.ticketPrice),
       availableSeats: event.availableSeats,
       createdAt: event.createdAt,
       updatedAt: event.updatedAt,
     };
+  }
+
+  private parseOptionalImageUrl(value: unknown): string | null | undefined {
+    if (value === undefined) {
+      return undefined;
+    }
+    if (value === null) {
+      return null;
+    }
+    if (typeof value !== "string") {
+      throw new ApiError(400, "imageUrl must be a valid HTTP/HTTPS URL");
+    }
+    const trimmed = value.trim();
+    if (!trimmed) {
+      return null;
+    }
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+        throw new Error("Unsupported protocol");
+      }
+      return trimmed;
+    } catch {
+      throw new ApiError(400, "imageUrl must be a valid HTTP/HTTPS URL");
+    }
   }
 
   private parseRequiredText(value: unknown, fieldName: string): string {
@@ -81,6 +107,7 @@ export class EventService {
     const name = this.parseRequiredText(input.name, "name");
     const venue = this.parseRequiredText(input.venue, "venue");
     const category = this.parseRequiredText(input.category, "category");
+    const imageUrl = this.parseOptionalImageUrl(input.imageUrl);
     const startsAt = this.parseDate(input.startsAt, "startsAt");
     const ticketPrice = this.parseNonNegativePrice(input.ticketPrice);
     const availableSeats = this.parseWholeSeats(
@@ -103,6 +130,7 @@ export class EventService {
       name,
       venue,
       category,
+      imageUrl: imageUrl ?? null,
       startsAt,
       ticketPrice,
       availableSeats,
@@ -188,6 +216,9 @@ export class EventService {
     }
     if (input.category !== undefined) {
       updateData.category = this.parseRequiredText(input.category, "category");
+    }
+    if (input.imageUrl !== undefined) {
+      updateData.imageUrl = this.parseOptionalImageUrl(input.imageUrl) ?? null;
     }
     if (input.startsAt !== undefined) {
       updateData.startsAt = this.parseDate(input.startsAt, "startsAt");

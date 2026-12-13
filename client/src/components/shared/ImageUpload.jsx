@@ -13,6 +13,7 @@ export default function ImageUpload({
   helperText = "PNG, JPG, WebP, or GIF up to 5 MB.",
   value = "",
   onChange,
+  onUploadingChange,
   folder = "/events",
   publicKey,
   allowedTypes = DEFAULT_ALLOWED_IMAGE_TYPES,
@@ -50,7 +51,10 @@ export default function ImageUpload({
     };
   }, [localPreviewUrl]);
 
-  const previewUrl = uploadedAsset?.url || value || localPreviewUrl;
+  const previewUrl =
+    isUploading && localPreviewUrl
+      ? localPreviewUrl
+      : uploadedAsset?.url || value || localPreviewUrl;
 
   const handleSelectedFile = async (file) => {
     if (!file || disabled || isUploading) {
@@ -66,11 +70,16 @@ export default function ImageUpload({
         ? URL.createObjectURL(file)
         : "";
     setLocalPreviewUrl(objectUrl);
+    onUploadingChange?.(true);
 
-    const result = await uploadFile(file);
-    if (!result && objectUrl) {
-      URL.revokeObjectURL(objectUrl);
-      setLocalPreviewUrl("");
+    try {
+      const result = await uploadFile(file);
+      if (!result && objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+        setLocalPreviewUrl("");
+      }
+    } finally {
+      onUploadingChange?.(false);
     }
   };
 

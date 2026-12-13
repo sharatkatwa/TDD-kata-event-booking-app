@@ -5,6 +5,15 @@ export const eventFormSchema = z.object({
   eventCode: z.string().trim().min(1, "Event code is required"),
   category: z.string().trim().min(1, "Category is required"),
   venue: z.string().trim().min(1, "Venue is required"),
+  imageUrl: z
+    .string()
+    .trim()
+    .refine(
+      (val) => !val || /^https?:\/\/.+/i.test(val),
+      "Event image must be a valid HTTP or HTTPS URL",
+    )
+    .optional()
+    .or(z.literal("")),
   startsAt: z
     .string()
     .min(1, "Date & time is required")

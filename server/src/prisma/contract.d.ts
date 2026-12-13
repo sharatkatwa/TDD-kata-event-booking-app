@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'bd2d04249367a49875fc0430f51117d06ced52cf0850fc93a7fa5c4571aac00c'>;
+  StorageHashBase<'b60c32e153f42bbc99e5e3d8d192f33ae71526ced5d119abfddf335bc784be1a'>;
 export type ExecutionHash =
   ExecutionHashBase<'6f3012740b4094dab330f89df384daf61f62bd15a9856e669e753c1f8aaa0e74'>;
 export type ProfileHash =
@@ -351,6 +351,7 @@ export namespace Models {
     deletedAt: FieldOutputTypes['public']['Event']['deletedAt'];
     eventCode: FieldOutputTypes['public']['Event']['eventCode'];
     id: FieldOutputTypes['public']['Event']['id'];
+    imageUrl: FieldOutputTypes['public']['Event']['imageUrl'];
     name: FieldOutputTypes['public']['Event']['name'];
     startsAt: FieldOutputTypes['public']['Event']['startsAt'];
     ticketPrice: FieldOutputTypes['public']['Event']['ticketPrice'];
@@ -552,6 +553,12 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly imageUrl: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly name: {
@@ -820,6 +827,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly imageUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly name: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -876,6 +887,7 @@ type ContractBase = Omit<
                 readonly deletedAt: { readonly column: 'deletedAt' };
                 readonly eventCode: { readonly column: 'eventCode' };
                 readonly id: { readonly column: 'id' };
+                readonly imageUrl: { readonly column: 'imageUrl' };
                 readonly name: { readonly column: 'name' };
                 readonly startsAt: { readonly column: 'startsAt' };
                 readonly ticketPrice: { readonly column: 'ticketPrice' };

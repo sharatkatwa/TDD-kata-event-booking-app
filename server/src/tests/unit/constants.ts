@@ -49,6 +49,7 @@ export const storedEvent = {
   name: createEventInput.name,
   venue: createEventInput.venue,
   category: createEventInput.category,
+  imageUrl: null,
   startsAt: futureEventDate,
   ticketPrice: "1500.00",
   availableSeats: createEventInput.availableSeats,

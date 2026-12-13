@@ -219,7 +219,18 @@ export default function ManageEvents() {
 
                 return (
                   <TableRow key={event.id} interactive>
-                    <TableCell className="font-medium">{event.name}</TableCell>
+                    <TableCell className="font-medium">
+                      <div className="flex items-center gap-3">
+                        {event.imageUrl && (
+                          <img
+                            src={event.imageUrl}
+                            alt={event.name}
+                            className="h-9 w-9 rounded-lg object-cover border border-outline-variant shrink-0"
+                          />
+                        )}
+                        <span>{event.name}</span>
+                      </div>
+                    </TableCell>
                     <TableCell mono className="text-on-surface-variant">
                       {event.eventCode}
                     </TableCell>

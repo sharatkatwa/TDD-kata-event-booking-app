@@ -219,6 +219,35 @@ describe("EventService", () => {
       });
       expect(mockRepo.update).not.toHaveBeenCalled();
     });
+
+    it("should accept valid HTTP/HTTPS imageUrl and reject invalid imageUrl", async () => {
+      const mockRepo = createMockEventRepository({
+        update: vi.fn().mockResolvedValue({
+          ...storedEvent,
+          imageUrl: "https://ik.imagekit.io/demo/poster.png",
+        }),
+      });
+      const service = new EventService(mockRepo);
+
+      const updated = await service.updateEvent(storedEvent.id, {
+        imageUrl: "https://ik.imagekit.io/demo/poster.png",
+      });
+
+      expect(mockRepo.update).toHaveBeenCalledWith(storedEvent.id, {
+        imageUrl: "https://ik.imagekit.io/demo/poster.png",
+      });
+      expect(updated.imageUrl).toBe("https://ik.imagekit.io/demo/poster.png");
+
+      await expect(
+        service.createEvent({
+          ...createEventInput,
+          imageUrl: "javascript:alert(1)",
+        }),
+      ).rejects.toMatchObject({
+        statusCode: 400,
+        message: "imageUrl must be a valid HTTP/HTTPS URL",
+      });
+    });
   });
 
   describe("deleteEvent", () => {

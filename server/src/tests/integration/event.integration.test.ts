@@ -241,6 +241,27 @@ describe("Events API integration", () => {
 
       expect(response.status).toBe(404);
     });
+
+    it("should persist imageUrl when creating or updating an event", async () => {
+      const imageUrl = "https://ik.imagekit.io/demo/gala-cover.webp";
+      const { app, mockRepo, adminToken } = createTestEventApp({
+        create: vi.fn<EventRepository["create"]>().mockResolvedValue({
+          ...storedEvent,
+          imageUrl,
+        }),
+      });
+
+      const response = await request(app)
+        .post("/api/events")
+        .set("Authorization", `Bearer ${adminToken}`)
+        .send({ ...createEventInput, imageUrl });
+
+      expect(response.status).toBe(201);
+      expect(mockRepo.create).toHaveBeenCalledWith(
+        expect.objectContaining({ imageUrl }),
+      );
+      expect(response.body.event.imageUrl).toBe(imageUrl);
+    });
   });
 
   describe("DELETE /api/events/:id", () => {

@@ -16,6 +16,7 @@ export type CreateEventRequest = {
   name: string;
   venue: string;
   category: string;
+  imageUrl?: string | null;
   startsAt: string | Date;
   ticketPrice: number;
   availableSeats: number;

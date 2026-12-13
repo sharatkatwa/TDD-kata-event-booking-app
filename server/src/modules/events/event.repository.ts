@@ -6,6 +6,7 @@ export interface EventCreateData {
   name: string;
   venue: string;
   category: string;
+  imageUrl?: string | null;
   startsAt: Date;
   ticketPrice: number;
   availableSeats: number;

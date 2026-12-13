@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import AdminLayout from "../../src/components/layout/AdminLayout.jsx";
 import { AuthContext } from "../../src/context/AuthContext.jsx";
 import { apiClient } from "../../src/lib/axios.js";
+import { imageKitUploadClient } from "../../src/lib/imagekit.js";
 import Dashboard from "../../src/pages/admin/Dashboard.jsx";
 import ManageEvents from "../../src/pages/admin/ManageEvents.jsx";
 
@@ -263,5 +264,88 @@ describe("Admin Dashboard & ManageEvents", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Event code already exists",
     );
+  });
+
+  it("uploads an event image to ImageKit and includes imageUrl when creating an event", async () => {
+    if (!URL.createObjectURL) {
+      URL.createObjectURL = vi.fn(() => "blob:event-preview");
+    } else {
+      vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:event-preview");
+    }
+    if (!URL.revokeObjectURL) {
+      URL.revokeObjectURL = vi.fn();
+    } else {
+      vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+    }
+
+    vi.spyOn(apiClient, "get").mockImplementation(async (url) => {
+      if (url === "/imagekit-auth") {
+        return {
+          data: { token: "ik-tok", expire: 1735689600, signature: "ik-sig" },
+        };
+      }
+      return { data: { events: MOCK_EVENTS } };
+    });
+
+    vi.spyOn(imageKitUploadClient, "post").mockResolvedValueOnce({
+      data: {
+        url: "https://ik.imagekit.io/demo/autumn-gala.png",
+        fileId: "ik_file_gala",
+        name: "autumn-gala.png",
+      },
+    });
+
+    const postSpy = vi.spyOn(apiClient, "post").mockResolvedValueOnce({
+      data: {
+        message: "Event created successfully",
+        event: {
+          ...MOCK_EVENTS[0],
+          id: "evt-img-1",
+          name: "Autumn Jazz Gala",
+          eventCode: "EVT-2201",
+          imageUrl: "https://ik.imagekit.io/demo/autumn-gala.png",
+        },
+      },
+    });
+
+    renderAdminRoute("/admin/events");
+
+    await screen.findByText("Midnight Symphony Live");
+    await userEvent.click(
+      screen.getByRole("button", { name: "Create Event" }),
+    );
+
+    const imageInput = screen.getByLabelText("Event image");
+    const file = new File(["img-bytes"], "autumn-gala.png", {
+      type: "image/png",
+    });
+    await userEvent.upload(imageInput, file);
+
+    expect(await screen.findByText("Uploaded")).toBeInTheDocument();
+
+    await userEvent.type(
+      screen.getByLabelText("Event name"),
+      "Autumn Jazz Gala",
+    );
+    await userEvent.type(screen.getByLabelText("Event code"), "EVT-2201");
+    await userEvent.type(
+      screen.getByLabelText("Venue"),
+      "Symphony Hall, Boston",
+    );
+    await userEvent.type(screen.getByLabelText("Ticket price ($)"), "95");
+    await userEvent.type(screen.getByLabelText("Available seats"), "120");
+
+    await userEvent.click(screen.getByRole("button", { name: "Save Event" }));
+
+    await waitFor(() => {
+      expect(postSpy).toHaveBeenCalledWith(
+        "/events",
+        expect.objectContaining({
+          name: "Autumn Jazz Gala",
+          eventCode: "EVT-2201",
+          imageUrl: "https://ik.imagekit.io/demo/autumn-gala.png",
+        }),
+      );
+    });
   });
 });
