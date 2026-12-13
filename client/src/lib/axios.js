@@ -4,8 +4,12 @@ export const AUTH_TOKEN_KEY = "eventra_token";
 export const AUTH_USER_KEY = "eventra_user";
 export const AUTH_UNAUTHORIZED_EVENT = "eventra:unauthorized";
 
+const apiBaseUrl = (
+  import.meta.env.VITE_API_URL || "http://localhost:3000/api"
+).replace(/\/+$/, "");
+
 export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL ?? "http://localhost:3000/api",
+  baseURL: apiBaseUrl,
   headers: {
     "Content-Type": "application/json",
   },

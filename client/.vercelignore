@@ -1,0 +1,9 @@
+node_modules
+dist
+dist-ssr
+tests
+coverage
+.env
+.env.*
+!.env.example
+*.log
