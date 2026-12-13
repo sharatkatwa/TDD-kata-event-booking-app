@@ -78,6 +78,7 @@ describe("Auth routing, Login, and Register", () => {
   });
 
   it("allows ADMIN users to access admin routes", async () => {
+    vi.spyOn(apiClient, "get").mockResolvedValue({ data: { events: [] } });
     localStorage.setItem(AUTH_TOKEN_KEY, "admin-jwt");
     localStorage.setItem(
       AUTH_USER_KEY,
@@ -91,7 +92,9 @@ describe("Auth routing, Login, and Register", () => {
 
     renderWithRouter("/admin");
 
-    expect(await screen.findByText("Admin Dashboard")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Admin Dashboard" }),
+    ).toBeInTheDocument();
   });
 
   it("validates login form, calls POST /auth/login, stores JWT, and redirects", async () => {

@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate } from "react-router";
+import AdminLayout from "../components/layout/AdminLayout.jsx";
 import AppLayout from "../components/layout/AppLayout.jsx";
 import AdminRoute from "../components/shared/AdminRoute.jsx";
 import GuestRoute from "../components/shared/GuestRoute.jsx";
@@ -47,8 +48,13 @@ export const routes = [
             path: "/bookings",
             element: <MyBookings />,
           },
+        ],
+      },
+      {
+        element: <AdminRoute />,
+        children: [
           {
-            element: <AdminRoute />,
+            element: <AdminLayout />,
             children: [
               {
                 path: "/admin",
