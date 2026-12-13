@@ -1,6 +1,9 @@
 import request from "supertest";
 import { describe, expect, it } from "vitest";
 import { createApp } from "../../app.js";
+import { env } from "../../config/env.js";
+
+const allowedOrigin = env.corsOrigins[0] ?? "http://localhost:5173";
 
 describe("CORS configuration", () => {
   it("should include CORS headers for allowed frontend origin", async () => {
@@ -8,11 +11,11 @@ describe("CORS configuration", () => {
 
     const response = await request(app)
       .get("/health")
-      .set("Origin", "http://localhost:5173");
+      .set("Origin", allowedOrigin);
 
     expect(response.status).toBe(200);
     expect(response.headers["access-control-allow-origin"]).toBe(
-      "http://localhost:5173",
+      allowedOrigin,
     );
     expect(response.headers["access-control-allow-credentials"]).toBe("true");
   });
@@ -22,13 +25,13 @@ describe("CORS configuration", () => {
 
     const response = await request(app)
       .options("/api/events")
-      .set("Origin", "http://localhost:5173")
+      .set("Origin", allowedOrigin)
       .set("Access-Control-Request-Method", "POST")
       .set("Access-Control-Request-Headers", "Authorization, Content-Type");
 
     expect(response.status).toBe(204);
     expect(response.headers["access-control-allow-origin"]).toBe(
-      "http://localhost:5173",
+      allowedOrigin,
     );
     expect(response.headers["access-control-allow-headers"]).toContain(
       "Authorization",

@@ -1,9 +1,12 @@
 import request from "supertest";
 import { describe, expect, it, vi } from "vitest";
 import { createApp } from "../../app.js";
+import { env } from "../../config/env.js";
 import { ImageKitService } from "../../modules/imagekit/imagekit.service.js";
 import { signAccessToken } from "../../utils/jwt.js";
 import { user } from "../unit/constants.js";
+
+const allowedOrigin = env.corsOrigins[0] ?? "http://localhost:5173";
 
 describe("GET /api/imagekit-auth", () => {
   const createTestApp = (
@@ -41,12 +44,12 @@ describe("GET /api/imagekit-auth", () => {
 
     const response = await request(app)
       .get("/api/imagekit-auth")
-      .set("Origin", "http://localhost:5173")
+      .set("Origin", allowedOrigin)
       .set("Authorization", `Bearer ${token}`);
 
     expect(response.status).toBe(200);
     expect(response.headers["access-control-allow-origin"]).toBe(
-      "http://localhost:5173",
+      allowedOrigin,
     );
     expect(getAuthenticationParameters).toHaveBeenCalledTimes(1);
     expect(response.body).toEqual({
@@ -61,13 +64,13 @@ describe("GET /api/imagekit-auth", () => {
 
     const response = await request(app)
       .options("/api/imagekit-auth")
-      .set("Origin", "http://localhost:5173")
+      .set("Origin", allowedOrigin)
       .set("Access-Control-Request-Method", "GET")
       .set("Access-Control-Request-Headers", "Authorization, Content-Type");
 
     expect(response.status).toBe(204);
     expect(response.headers["access-control-allow-origin"]).toBe(
-      "http://localhost:5173",
+      allowedOrigin,
     );
     expect(response.headers["access-control-allow-headers"]).toContain(
       "Authorization",
