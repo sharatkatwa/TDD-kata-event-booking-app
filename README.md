@@ -223,13 +223,20 @@ npx tsx src/prisma/seed.ts
 
 ## Screenshots
 
-> Add your final application screenshots under `docs/screenshots/` and embed them here before final submission:
+### Login & Registration
+![Login & Registration](docs/login.png)
 
-- **Login & Registration** — Split-screen authentication flow (`docs/screenshots/login.png`)
-- **Explore Events Dashboard** — Upcoming events, featured banner, search & filters (`docs/screenshots/events-dashboard.png`)
-- **Event Details & Booking Modal** — Seat validation and ticket price breakdown (`docs/screenshots/book-tickets.png`)
-- **My Bookings** — Confirmed/cancelled pass history and cancellation confirmation (`docs/screenshots/my-bookings.png`)
-- **Admin Dashboard & Manage Events** — Inventory overview, create/edit modal with ImageKit upload, and add seats (`docs/screenshots/admin-manage-events.png`)
+### Explore Events Dashboard
+![Explore Events Dashboard](docs/events_dashboard.png)
+
+### Event Details & Booking Modal
+![Event Details & Booking Modal](docs/book_tickets.png)
+
+### My Bookings
+![My Bookings](docs/my_bookings.png)
+
+### Admin Dashboard & Manage Events
+![Admin Dashboard & Manage Events](docs/admin_manage_events.png)
 
 ---
 
