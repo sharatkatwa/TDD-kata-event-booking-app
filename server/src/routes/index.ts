@@ -11,11 +11,15 @@ import { EventController } from "../modules/events/event.controller.js";
 import { PrismaEventRepository } from "../modules/events/event.repository.js";
 import { createEventRouter } from "../modules/events/event.routes.js";
 import { EventService } from "../modules/events/event.service.js";
+import { ImageKitController } from "../modules/imagekit/imagekit.controller.js";
+import { createImageKitRouter } from "../modules/imagekit/imagekit.routes.js";
+import { ImageKitService } from "../modules/imagekit/imagekit.service.js";
 
 export interface ApiRouterDependencies {
   authService?: AuthService;
   eventService?: EventService;
   bookingService?: BookingService;
+  imageKitService?: ImageKitService;
 }
 
 /**
@@ -36,9 +40,13 @@ export function createApiRouter(deps: ApiRouterDependencies = {}): Router {
     deps.bookingService ?? new BookingService(new PrismaBookingRepository());
   const bookingController = new BookingController(bookingService);
 
+  const imageKitService = deps.imageKitService ?? new ImageKitService();
+  const imageKitController = new ImageKitController(imageKitService);
+
   router.use("/auth", createAuthRouter(authController));
   router.use("/events", createEventRouter(eventController, bookingController));
   router.use("/bookings", createBookingRouter(bookingController));
+  router.use("/imagekit-auth", createImageKitRouter(imageKitController));
 
   return router;
 }

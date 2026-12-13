@@ -5,4 +5,7 @@ export type AppEnv = {
   jwtSecret: string;
   jwtExpiresIn: string;
   corsOrigins: string[];
+  imagekitPublicKey: string;
+  imagekitPrivateKey: string;
+  imagekitUrlEndpoint: string;
 };

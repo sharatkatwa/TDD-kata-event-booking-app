@@ -33,6 +33,9 @@ export const env: AppEnv = {
   ),
   jwtExpiresIn: process.env['JWT_EXPIRES_IN'] ?? '1d',
   corsOrigins,
+  imagekitPublicKey: process.env['IMAGEKIT_PUBLIC_KEY'] ?? '',
+  imagekitPrivateKey: process.env['IMAGEKIT_PRIVATE_KEY'] ?? '',
+  imagekitUrlEndpoint: process.env['IMAGEKIT_URL_ENDPOINT'] ?? '',
 };
 
 export const isProduction = isProductionEnv;
